@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Office Pranks</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- SPLASH SCREEN -->
+  <div id="splash-screen">
+    <div class="splash-content">
+      <div class="splash-icon" id="splash-icon"></div>
+      <h1 class="splash-title">OFFICE PRANKS</h1>
+      <p class="splash-subtitle">prank. retaliate. repeat.</p>
+      <p class="splash-tap">TAP TO START</p>
+    </div>
+    <div class="splash-particles" id="splash-particles"></div>
+  </div>
+
+  <!-- GAME CANVAS -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- TOP BAR UI -->
+  <div id="top-bar">
+    <div class="top-bar-left">
+      <span class="office-name">ACME TECH</span>
+    </div>
+    <div class="top-bar-right">
+      <div class="currency-badge token-badge">
+        <span class="currency-dot token-dot"></span>
+        <span class="currency-amount" id="token-amount">1,240</span>
+      </div>
+      <div class="currency-badge diamond-badge">
+        <span class="currency-dot diamond-dot"></span>
+        <span class="currency-amount" id="diamond-amount">12</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRANK PROMPT (floating above desk) -->
+  <div id="prank-prompt" class="hidden">
+    <span>PRANK!</span>
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <div id="bottom-nav">
+    <button class="nav-tab active" data-tab="office">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v3"/>
+      </svg>
+      <span>OFFICE</span>
+    </button>
+    <button class="nav-tab" data-tab="ranks">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18 20V10M12 20V4M6 20v-6"/>
+      </svg>
+      <span>RANKS</span>
+    </button>
+    <button class="nav-tab" data-tab="shop">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 01-8 0"/>
+      </svg>
+      <span>SHOP</span>
+    </button>
+    <button class="nav-tab" data-tab="profile">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>
+      </svg>
+      <span>ME</span>
+      <span class="nav-badge">2</span>
+    </button>
+  </div>
+
+  <!-- PRANK SELECTION MODAL -->
+  <div id="prank-modal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <h2 class="modal-title" id="prank-modal-title">PRANK: TARGET</h2>
+        <p class="modal-subtitle" id="prank-modal-subtitle">Status: Online - High catch risk!</p>
+      </div>
+      <div class="prank-list" id="prank-list">
+        <!-- Filled by JS -->
+      </div>
+      <button class="modal-close-btn" id="prank-modal-close">CANCEL</button>
+    </div>
+  </div>
+
+  <!-- MINI-GAME OVERLAY -->
+  <div id="minigame-overlay" class="overlay hidden">
+    <div class="minigame-header">
+      <h2 class="minigame-title" id="minigame-title">FLIP MONITOR</h2>
+      <p class="minigame-target" id="minigame-target">Target: LIAD</p>
+    </div>
+    <div class="minigame-scene" id="minigame-scene">
+      <div class="minigame-emoji" id="minigame-emoji"></div>
+    </div>
+    <div class="minigame-meters">
+      <div class="meter-row">
+        <span class="meter-label">STEALTH</span>
+        <div class="meter-bar">
+          <div class="meter-fill stealth-fill" id="stealth-fill"></div>
+        </div>
+        <span class="meter-value" id="stealth-value">0%</span>
+      </div>
+      <div class="meter-row">
+        <span class="meter-label">PROGRESS</span>
+        <div class="meter-bar">
+          <div class="meter-fill progress-fill" id="progress-fill"></div>
+        </div>
+        <span class="meter-value" id="progress-value">0%</span>
+      </div>
+    </div>
+    <button class="tap-button" id="tap-button">
+      <span class="tap-text">TAP!</span>
+    </button>
+    <button class="minigame-cancel" id="minigame-cancel">CANCEL</button>
+  </div>
+
+  <!-- SUCCESS OVERLAY -->
+  <div id="success-overlay" class="overlay hidden">
+    <div class="result-content">
+      <div class="result-emoji" id="success-emoji"></div>
+      <h2 class="result-title success-title">SUCCESS!</h2>
+      <p class="result-points" id="success-points">+60 POINTS</p>
+      <div id="confetti-container"></div>
+      <button class="result-btn" id="success-ok">NICE!</button>
+    </div>
+  </div>
+
+  <!-- BUSTED OVERLAY -->
+  <div id="busted-overlay" class="overlay hidden">
+    <div class="result-content busted-content">
+      <div class="result-emoji">&#128694;</div>
+      <h2 class="result-title busted-title">BUSTED!</h2>
+      <p class="result-points busted-points">-15 POINTS</p>
+      <p class="busted-desc">You got caught by <span id="busted-name">LIAD</span>!</p>
+      <button class="result-btn busted-btn" id="busted-ok">OOPS...</button>
+    </div>
+  </div>
+
+  <!-- INCOMING PRANK NOTIFICATION -->
+  <div id="prank-toast" class="hidden">
+    <div class="toast-icon">&#9888;&#65039;</div>
+    <div class="toast-text">
+      <span class="toast-title" id="toast-title">INCOMING PRANK!</span>
+      <span class="toast-desc" id="toast-desc">LIAD pulled Sticky Note Flood on your desk!</span>
+    </div>
+  </div>
+
+  <!-- PRANK REPLAY SCREEN -->
+  <div id="prank-replay" class="overlay hidden">
+    <div class="replay-content">
+      <h2 class="replay-title">YOU'VE BEEN PRANKED!</h2>
+      <div class="replay-emoji" id="replay-emoji"></div>
+      <p class="replay-desc" id="replay-desc">LIAD covered your desk in sticky notes!</p>
+      <div class="replay-buttons">
+        <button class="replay-btn revenge-btn" id="revenge-btn">REVENGE!</button>
+        <button class="replay-btn later-btn" id="later-btn">Later...</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RANKS SCREEN -->
+  <div id="ranks-screen" class="screen hidden">
+    <div class="screen-header">
+      <h2 class="screen-title">LEADERBOARD</h2>
+      <p class="screen-subtitle">Office Rankings</p>
+    </div>
+    <div class="leaderboard" id="leaderboard">
+      <!-- Filled by JS -->
+    </div>
+  </div>
+
+  <!-- SHOP SCREEN -->
+  <div id="shop-screen" class="screen hidden">
+    <div class="screen-header">
+      <h2 class="screen-title">PRANK SHOP</h2>
+      <p class="screen-subtitle">Cosmetics & Celebrations</p>
+    </div>
+    <div class="shop-content" id="shop-content">
+      <!-- Filled by JS -->
+    </div>
+  </div>
+
+  <!-- PROFILE SCREEN -->
+  <div id="profile-screen" class="screen hidden">
+    <div class="screen-header">
+      <h2 class="screen-title">PROFILE</h2>
+    </div>
+    <div class="profile-content">
+      <div class="profile-avatar" id="profile-avatar"></div>
+      <h3 class="profile-name">BEN_AK</h3>
+      <p class="profile-title-text">The Phantom</p>
+      <div class="profile-level">
+        <span class="level-badge">LVL 14</span>
+        <div class="xp-bar"><div class="xp-fill"></div></div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-number">47</span>
+          <span class="stat-label">Pranks Done</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number">12</span>
+          <span class="stat-label">Got Pranked</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number">89%</span>
+          <span class="stat-label">Success Rate</span>
+        </div>
+      </div>
+      <div class="achievements">
+        <h4 class="achievements-title">ACHIEVEMENTS</h4>
+        <div class="achievement-list">
+          <div class="achievement earned">
+            <span class="achievement-icon">&#9733;</span>
+            <span>First Prank</span>
+          </div>
+          <div class="achievement earned">
+            <span class="achievement-icon">&#9733;</span>
+            <span>10 Streak</span>
+          </div>
+          <div class="achievement earned">
+            <span class="achievement-icon">&#9733;</span>
+            <span>Ghost Mode</span>
+          </div>
+          <div class="achievement locked">
+            <span class="achievement-icon">&#128274;</span>
+            <span>Prank Master</span>
+          </div>
+          <div class="achievement locked">
+            <span class="achievement-icon">&#128274;</span>
+            <span>Untouchable</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
